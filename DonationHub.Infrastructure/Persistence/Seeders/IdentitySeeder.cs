@@ -1,9 +1,8 @@
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using DonationHub.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using static DonationHub.Domain.User;
 
 namespace DonationHub.Infrastructure.Persistence.Seeders;
 

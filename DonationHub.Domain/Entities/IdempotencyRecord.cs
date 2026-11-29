@@ -1,4 +1,4 @@
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 
 public record IdempotencyRecord(
     Guid Key,

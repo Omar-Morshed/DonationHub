@@ -1,4 +1,4 @@
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 
 namespace DonationHub.Application.Interfaces;
 

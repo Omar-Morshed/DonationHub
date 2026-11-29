@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using DonationHub.API.Extensions;
 using DonationHub.Application.Features.Auth.DTOs;
 using DonationHub.Application.Features.Auth.GetCurrentUser;
 using DonationHub.Application.Features.Auth.Login;
@@ -29,8 +30,8 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> RegisterAsync(RegistrationDTO userInfo)
     {
         var result = await _sender.Send(new RegisterCommand(userInfo));
-        if (!result)
-            return BadRequest();
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
         return Ok();
         /* var user = await _authService.RegisterAsync(request: userInfo);
         if (user is null)
@@ -39,12 +40,12 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("Login")]
-    public async Task<ActionResult<AuthResponseDTO>> LoginAsync(LoginDTO request)
+    public async Task<IActionResult> LoginAsync(LoginDTO request)
     {
         var result = await _sender.Send(new LoginCommand(request));
-        if (result is null)
-            return BadRequest("Invalid Username or Password !");
-        return Ok(result);
+        if (result.IsSuccess)
+            return result.ToProblemDetails();
+        return Ok(result.Data);
         /* var result = await _authService.LoginAsync(request);
         return Ok(result); */
     }
@@ -53,18 +54,18 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> LogoutAsync(string rawToken)
     {
         var result = await _sender.Send(new LogoutCommand(rawToken));
-        if (!result)
-            return BadRequest("Wrong Refresh Token !");
-        return Ok("Done !");
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
+        return Ok();
     }
 
     [HttpPost("Refresh")]
     public async Task<IActionResult> RefreshTokenAsync(string? refreshToken)
     {
-        var newRawToken = await _sender.Send(new RefreshTokenCommand(refreshToken));
-        if (newRawToken is null)
-            return BadRequest("IDK");
-        return Ok(newRawToken);
+        var result = await _sender.Send(new RefreshTokenCommand(refreshToken));
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
+        return Ok(result.Data);
     }
 
     [Authorize]
@@ -76,6 +77,8 @@ public class AuthController : ControllerBase
             return Unauthorized();
 
         var result = await _sender.Send(new GetCurrentUserQuery(userId));
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
         return Ok(result);
 
         /* var result = await _sender.Send(new GetCurrentUserQuery(userId));

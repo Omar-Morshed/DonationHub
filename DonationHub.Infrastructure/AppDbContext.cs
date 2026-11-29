@@ -1,5 +1,5 @@
 using System;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using DonationHub.Domain.Interfaces;
 using DonationHub.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;

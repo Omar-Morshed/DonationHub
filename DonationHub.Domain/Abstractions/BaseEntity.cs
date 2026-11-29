@@ -1,6 +1,6 @@
 using System;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Abstractions;
 
 public class BaseEntity<T>
 {

@@ -1,4 +1,5 @@
 using System;
+using DonationHub.Application.Behaviors;
 using DonationHub.Application.Options;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +16,11 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddMediatR(options =>
-            options.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
+        {
+            options.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
+
+            options.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
     }

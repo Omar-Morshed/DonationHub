@@ -1,4 +1,4 @@
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using DonationHub.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

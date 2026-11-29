@@ -1,6 +1,6 @@
 using DonationHub.Application.Features.Admin.DTOs;
 using DonationHub.Application.Features.Auth.DTOs;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 
 namespace DonationHub.Application.Interfaces;
 

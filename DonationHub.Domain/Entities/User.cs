@@ -1,8 +1,9 @@
 using System;
 using System.ComponentModel.DataAnnotations.Schema;
+using DonationHub.Domain.Entities;
 // using DonationHub.Domain.Enums;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 
 public class User
 {

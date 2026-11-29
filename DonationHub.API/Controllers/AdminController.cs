@@ -1,3 +1,4 @@
+using DonationHub.API.Extensions;
 using DonationHub.Application.Features.Admin.CreateStaff;
 using DonationHub.Application.Features.Admin.DTOs;
 using MediatR;
@@ -22,8 +23,8 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> StaffAsync(CreateStaffRequestDTO requestDTO)
     {
         var result = await _sender.Send(new CreateStaffCommand(requestDTO));
-        if (!result)
-            return BadRequest();
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
         return Ok();
     }
 }

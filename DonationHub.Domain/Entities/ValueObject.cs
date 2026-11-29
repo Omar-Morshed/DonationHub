@@ -1,4 +1,4 @@
-namespace DonationHub.Domain.Common;
+namespace DonationHub.Domain.Entities;
 
 public abstract class ValueObject : IEquatable<ValueObject>
 {

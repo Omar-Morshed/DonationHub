@@ -3,8 +3,9 @@ using System.ComponentModel.Design;
 using System.Security.AccessControl;
 using DonationHub.Domain.Enums;
 using DonationHub.Domain.Interfaces;
+using DonationHub.Domain.Entities;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 
 public class Campaign : ISoftDeletable
 {

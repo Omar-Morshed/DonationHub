@@ -1,7 +1,7 @@
 using System;
 using DonationHub.Domain.Enums;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 //* Used for auditing the the Payment Attempts (failed or succeeded)
 public class PaymentAttempt
 {

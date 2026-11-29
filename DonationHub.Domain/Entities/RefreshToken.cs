@@ -1,6 +1,6 @@
 using System;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 
 public class RefreshToken
 {

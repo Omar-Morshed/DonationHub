@@ -1,9 +1,10 @@
 using DonationHub.Application.Interfaces;
+using DonationHub.Domain.Abstractions;
 using MediatR;
 
 namespace DonationHub.Application.Features.Auth.Register;
 
-public class RegisterCommandHandler : IRequestHandler<RegisterCommand, bool>
+public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result>
 {
     private readonly IAuthService _authService;
 
@@ -12,10 +13,11 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, bool>
         _authService = authService;
     }
 
-    public async Task<bool> Handle(RegisterCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
         var user = await _authService.RegisterAsync(request: request.UserInfo, cancellationToken);
-        return user is not null;
+        //! idk how to do this rn
+        return Result.Failure(new Error("Auth.Register", null, ErrorType.Failure));
     }
 
 }

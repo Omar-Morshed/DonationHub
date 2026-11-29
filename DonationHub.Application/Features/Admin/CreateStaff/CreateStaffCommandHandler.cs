@@ -1,9 +1,11 @@
 using DonationHub.Application.Interfaces;
+using DonationHub.Domain.Abstractions;
+using DonationHub.Domain.Errors;
 using MediatR;
 
 namespace DonationHub.Application.Features.Admin.CreateStaff;
 
-public class CreateStaffCommandHandler : IRequestHandler<CreateStaffCommand, bool>
+public class CreateStaffCommandHandler : IRequestHandler<CreateStaffCommand, Result>
 {
     private readonly IAuthService _authService;
 
@@ -12,10 +14,12 @@ public class CreateStaffCommandHandler : IRequestHandler<CreateStaffCommand, boo
         this._authService = authService;
 
     }
-    public async Task<bool> Handle(CreateStaffCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(CreateStaffCommand request, CancellationToken cancellationToken)
     {
-        var result = await _authService.CreateStaffAsync(request.Request);
-        return result;
+        var createdSuccessfully = await _authService.CreateStaffAsync(request.Request);
+        if (!createdSuccessfully)
+            return new Error("Auth.CreateStaff", "Error while creating the staff", ErrorType.Failure);
+        return Result.Success();
     }
 
 }

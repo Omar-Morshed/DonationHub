@@ -1,5 +1,5 @@
 using System;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

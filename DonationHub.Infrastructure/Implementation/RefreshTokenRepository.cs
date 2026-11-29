@@ -1,5 +1,5 @@
 using DonationHub.Application.Interfaces;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace DonationHub.Infrastructure.Implementation;

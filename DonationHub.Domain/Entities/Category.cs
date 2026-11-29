@@ -1,8 +1,9 @@
 using System;
 using DonationHub.Domain.Enums;
 using DonationHub.Domain.Interfaces;
+using DonationHub.Domain.Entities;
 
-namespace DonationHub.Domain;
+namespace DonationHub.Domain.Entities;
 
 public class Category : ISoftDeletable
 {

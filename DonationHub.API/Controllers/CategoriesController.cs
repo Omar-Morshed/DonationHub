@@ -1,4 +1,7 @@
-using DonationHub.Domain;
+using DonationHub.API.Extensions;
+using DonationHub.Application.Features.Categories.DeleteCategory;
+using DonationHub.Domain.Entities;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +11,14 @@ namespace DonationHub.API.Controllers;
 [Route("api/v1/[controller]")]
 public class CategoriesController : ControllerBase
 {
+    private readonly ISender _sender;
+
+    public CategoriesController(ISender sender)
+    {
+        this._sender = sender;
+
+    }
+
     [HttpGet]
     public IActionResult Get()
     {
@@ -36,8 +47,11 @@ public class CategoriesController : ControllerBase
 
     [Authorize(Roles = "Admin")]
     [HttpDelete("{Id}")]
-    public IActionResult Delete(Guid Id)
+    public async Task<IActionResult> DeleteAsync(Guid Id)
     {
+        var result = await _sender.Send(new DeleteCategoryCommand(Id));
+        if (!result.IsSuccess)
+            return result.ToProblemDetails();
         return Ok();
     }
 

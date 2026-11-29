@@ -1,7 +1,7 @@
 using System;
 using System.Security.AccessControl;
 using DonationHub.Application.Interfaces;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 
 namespace DonationHub.Infrastructure.Implementation;
 

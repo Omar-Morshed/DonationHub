@@ -6,13 +6,14 @@ using DonationHub.Application.Features.Admin.DTOs;
 using DonationHub.Application.Features.Auth.DTOs;
 using DonationHub.Application.Interfaces;
 using DonationHub.Application.Options;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using DonationHub.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using static DonationHub.Domain.Entities.User;
 
 namespace DonationHub.Infrastructure.Implementation;
 

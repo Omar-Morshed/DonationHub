@@ -1,6 +1,6 @@
 using System;
 using DonationHub.Application.Interfaces;
-using DonationHub.Domain;
+using DonationHub.Domain.Entities;
 
 namespace DonationHub.Infrastructure.Implementation;
 
