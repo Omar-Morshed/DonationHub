@@ -9,7 +9,7 @@ namespace DonationHub.API.Controllers;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-public class AdminController : ControllerBase
+public class AdminController : ApiControllerBase
 {
     private readonly ISender _sender;
 
@@ -24,7 +24,8 @@ public class AdminController : ControllerBase
     {
         var result = await _sender.Send(new CreateStaffCommand(requestDTO));
         if (!result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok();
     }
 }

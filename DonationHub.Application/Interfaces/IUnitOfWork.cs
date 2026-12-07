@@ -11,4 +11,5 @@ public interface IUnitOfWork : IDisposable
     IRefreshTokenRepository RefreshTokenRepository { get; }
 
     Task<int> CompleteAsync(CancellationToken cancellationToken = default);
+    void SetOriginalRowVersion<TEntity>(TEntity entity, byte[] rowVersion) where TEntity : class;
 }

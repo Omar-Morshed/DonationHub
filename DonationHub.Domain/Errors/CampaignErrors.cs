@@ -27,4 +27,18 @@ public static class CampaignErrors
     public static readonly Error CannotModifyClosed = Error.Conflict(
         "Campaign.CannotModifyClosed",
         "Completed or cancelled campaigns cannot be modified.");
+
+    public static readonly Error ConcurrencyException = Error.Conflict(
+        "Campaign.ConcurrencyException",
+        "There are a conflict between the update versions"
+    );
+
+    public static readonly Error AlreadyDeleted = Error.Conflict(
+        "Campaign.AlreadyDeleted",
+        "The campaign is already deleted."
+    );
+    public static readonly Error CannotDeleteWithDonations = Error.Conflict(
+        "Campaign.CannotDeleteWithDonations",
+        "The campaign has a donations, It can't be deleted."
+    );
 }

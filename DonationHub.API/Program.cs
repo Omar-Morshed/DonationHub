@@ -1,9 +1,12 @@
+using System.Diagnostics;
 using System.Text;
+using DonationHub.API.Handlers;
+using DonationHub.API.Services;
 using DonationHub.Application;
+using DonationHub.Application.Interfaces;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Persistence.Seeders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using OpenApiUi;
 using Scalar.AspNetCore;
@@ -16,7 +19,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureService(builder.Configuration);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.SuppressAsyncSuffixInActionNames = false;
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -38,7 +44,35 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 };
             });
 
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = context =>
+    {
+        var extensions = context.ProblemDetails.Extensions;
+        extensions.TryAdd("traceId", Activity.Current?.Id ?? context.HttpContext.TraceIdentifier);
+
+        extensions.TryAdd("code", context.ProblemDetails.Status switch
+        {
+            StatusCodes.Status400BadRequest => "Validation.Failed",
+            StatusCodes.Status401Unauthorized => "Auth.Unauthorized",
+            StatusCodes.Status403Forbidden => "Auth.Forbidden",
+            StatusCodes.Status404NotFound => "Common.NotFound",
+            _ => "Server.Error"
+        });
+    });
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+//! لسه مش فاهم السطر ده اوي !
+builder.Services.AddSingleton(TimeProvider.System);
+
+//* To get the Current User using the ICurrentUser interface & CurrentUser class
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

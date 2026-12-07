@@ -30,6 +30,12 @@ public class UnitOfWork : IUnitOfWork
         return _context.SaveChangesAsync(cancellationToken);
     }
 
+    public void SetOriginalRowVersion<TEntity>(TEntity entity, byte[] rowVersion) where TEntity : class
+    {
+        //! What is the different between `.OriginalValue` & `.CurrentValue` ?
+        _context.Entry(entity).Property("RowVersion").OriginalValue = rowVersion;
+    }
+
     public void Dispose()
     {
         _context.Dispose();

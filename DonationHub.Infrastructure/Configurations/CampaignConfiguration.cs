@@ -13,6 +13,7 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
 
         builder.Property(cam => cam.RowVersion)
             .IsRowVersion();
+
         builder.Property(c => c.GoalAmount).HasPrecision(18, 2);
         builder.Property(c => c.RaisedAmount).HasPrecision(18, 2);
 

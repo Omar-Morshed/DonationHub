@@ -19,6 +19,10 @@ public static class AuthErrors
     public static readonly Error AccountDeactivated = Error.Forbidden(
         "Auth.AccountDeactivated",
         "This account has been deactivated.");
+
+    public static readonly Error Unauthorized = Error.Unauthorized(
+        "Auth.Unauthorized",
+        "This account has is not authorized.");
 }
 
 public static class UserErrors

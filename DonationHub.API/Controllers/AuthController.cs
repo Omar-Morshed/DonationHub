@@ -15,7 +15,7 @@ namespace DonationHub.API.Controllers;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;
     private readonly ISender _sender;
@@ -31,12 +31,9 @@ public class AuthController : ControllerBase
     {
         var result = await _sender.Send(new RegisterCommand(userInfo));
         if (!result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok();
-        /* var user = await _authService.RegisterAsync(request: userInfo);
-        if (user is null)
-            return BadRequest("Error Happened");
-        return Ok(user); */
     }
 
     [HttpPost("Login")]
@@ -44,7 +41,8 @@ public class AuthController : ControllerBase
     {
         var result = await _sender.Send(new LoginCommand(request));
         if (result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok(result.Data);
         /* var result = await _authService.LoginAsync(request);
         return Ok(result); */
@@ -55,7 +53,8 @@ public class AuthController : ControllerBase
     {
         var result = await _sender.Send(new LogoutCommand(rawToken));
         if (!result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok();
     }
 
@@ -64,7 +63,8 @@ public class AuthController : ControllerBase
     {
         var result = await _sender.Send(new RefreshTokenCommand(refreshToken));
         if (!result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok(result.Data);
     }
 
@@ -78,7 +78,8 @@ public class AuthController : ControllerBase
 
         var result = await _sender.Send(new GetCurrentUserQuery(userId));
         if (!result.IsSuccess)
-            return result.ToProblemDetails();
+            return ProblemFrom(result.Error);
+        // return result.ToProblemDetails();
         return Ok(result);
 
         /* var result = await _sender.Send(new GetCurrentUserQuery(userId));

@@ -1,9 +1,7 @@
-using System;
-using System.ComponentModel.Design;
-using System.Security.AccessControl;
 using DonationHub.Domain.Enums;
 using DonationHub.Domain.Interfaces;
-using DonationHub.Domain.Entities;
+using DonationHub.Domain.Errors;
+using DonationHub.Domain.Abstractions;
 
 namespace DonationHub.Domain.Entities;
 
@@ -26,13 +24,13 @@ public class Campaign : ISoftDeletable
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
     // public bool IsDeleted { get; private set; }
-    public byte[] RowVersion { get; private set; } // Concurrency Token توكن التزامن , used to avoid Race Condition
+    public byte[] RowVersion { get; private set; } = [];// Concurrency Token توكن التزامن , used to avoid Race Condition
 
     public IReadOnlyList<Donation> Donations { get; set; } = new List<Donation>();
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAtUtc { get; set; }
 
-    public static Campaign Create(
+    public static Result<Campaign> Create(
         string titleAr,
         string titleEn,
         string descriptionAr,
@@ -41,8 +39,8 @@ public class Campaign : ISoftDeletable
         DateTime endDate,
         Guid categoryId,
         Guid createdByUserId,
-        DateTime utcNow,
-        Guid? id = null)
+        DateTime utcNow
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(titleAr);
         ArgumentException.ThrowIfNullOrWhiteSpace(titleEn);
@@ -50,20 +48,20 @@ public class Campaign : ISoftDeletable
         ArgumentException.ThrowIfNullOrWhiteSpace(descriptionEn);
 
         if (goalAmount <= 0)
-            throw new ArgumentException("Goal amount must be greater than zero.", nameof(goalAmount));
+            return CampaignErrors.InvalidGoalAmount;
 
         if (endDate <= utcNow)
-            throw new ArgumentException("End date must be in the future.", nameof(endDate));
+            return CampaignErrors.EndDateInPast;
 
         if (categoryId == Guid.Empty)
-            throw new ArgumentException("Category ID is required.", nameof(categoryId));
+            return CategoryErrors.NotFound(categoryId);
 
         if (createdByUserId == Guid.Empty)
-            throw new ArgumentException("Creator User ID is required.", nameof(createdByUserId));
+            return UserErrors.NotFound(createdByUserId);
 
         return new Campaign
         {
-            Id = id ?? Guid.NewGuid(),
+            Id = Guid.NewGuid(),
             TitleAr = titleAr.Trim(),
             TitleEn = titleEn.Trim(),
             DescriptionAr = descriptionAr.Trim(),
@@ -79,17 +77,68 @@ public class Campaign : ISoftDeletable
             RowVersion = []
         };
     }
-    public bool SetGoalAmount(decimal GoalAmount)
+
+    public Result Update(
+        string titleAr,
+        string titleEn,
+        string descriptionAr,
+        string descriptionEn,
+        decimal goalAmount,
+        DateTime endDate,
+        DateTime utcNow,
+        Guid categoryId
+    )
+    {
+        if (Status != CampaignStatus.Active)
+            return CampaignErrors.NotActive(Id);
+
+        if (categoryId == Guid.Empty)
+            return CategoryErrors.NotFound(categoryId);
+
+        TitleAr = titleAr.Trim();
+        TitleEn = titleEn.Trim();
+        DescriptionAr = descriptionAr.Trim();
+        DescriptionEn = descriptionEn.Trim();
+
+        var goalAmountResult = SetGoalAmount(goalAmount);
+        if (!goalAmountResult.IsSuccess)
+            return goalAmountResult.Error;
+
+        var endDateResult = SetEndDate(endDate, utcNow);
+        if (!endDateResult.IsSuccess)
+            return endDateResult.Error;
+
+        CategoryId = categoryId;
+        UpdatedAt = utcNow;
+
+        return Result.Success();
+    }
+
+    public Result Delete(DateTime utcNow)
+    {
+        if (IsDeleted)
+            return CampaignErrors.AlreadyDeleted;
+
+        if (RaisedAmount > 0)
+            return CampaignErrors.CannotDeleteWithDonations;
+
+        IsDeleted = true;
+        DeletedAtUtc = utcNow;
+
+        return Result.Success();
+    }
+
+    public Result SetGoalAmount(decimal GoalAmount)
     {
         if (GoalAmount > 0 && GoalAmount >= RaisedAmount)
         {
             this.GoalAmount = GoalAmount;
             return true;
         }
-        return false;
+        return CampaignErrors.InvalidGoalAmount;
     }
 
-    public bool SetEndDate(DateTime EndDate, DateTime UtcNow)
+    public Result SetEndDate(DateTime EndDate, DateTime UtcNow)
     {
         if (UtcNow < EndDate)
         {
@@ -97,7 +146,7 @@ public class Campaign : ISoftDeletable
             this.UpdatedAt = UtcNow;
             return true;
         }
-        return false;
+        return CampaignErrors.EndDateInPast;
     }
 
     public bool IncreaseRaisedAmount(decimal amount, DateTime UtcNow)

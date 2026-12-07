@@ -3,6 +3,7 @@ using DonationHub.Application.Interfaces;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Implementation;
 using DonationHub.Infrastructure.Interceptors;
+using DonationHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +43,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IReadDbContext, ReadDbContext>();
         services.AddSingleton<SoftDeleteInterceptor>();
     }
 }

@@ -10,7 +10,7 @@ namespace DonationHub.Application.Interfaces;
 public interface IGenericRepository<T> where T : class
 {
     Task<IReadOnlyCollection<T>> GetAllAsync(CancellationToken cancellationToken = default);
-    
+
     //? Why returning Task<T> instead of T ?
     //* For non-blocking to our Application (Async / Await uses the Threading Pool instead of making a manual thread !)
     Task<T?> GetByIdAsync(Guid Id, CancellationToken cancellationToken = default);
