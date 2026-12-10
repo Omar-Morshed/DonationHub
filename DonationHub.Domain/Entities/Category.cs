@@ -34,10 +34,10 @@ public class Category : ISoftDeletable
         return new Category()
         {
             Id = Guid.NewGuid(),
-            NameAr = nameAr,
-            NameEn = nameEn,
-            DescriptionAr = descriptionAr ?? "",
-            DescriptionEn = descriptionEn ?? "",
+            NameAr = nameAr.Trim(),
+            NameEn = nameEn.Trim(),
+            DescriptionAr = descriptionAr?.Trim() ?? "",
+            DescriptionEn = descriptionEn?.Trim() ?? "",
             CreatedAt = createdAt
         };
     }
@@ -59,6 +59,16 @@ public class Category : ISoftDeletable
         DescriptionEn = descriptionEn?.Trim() ?? string.Empty;
         UpdatedAt = utcNow;
 
+        return Result.Success();
+    }
+
+    public Result Delete(DateTime utcNow)
+    {
+        if (IsDeleted)
+            return Error.Failure("Category.Delete", "Can't delete a deleted category.");
+
+        IsDeleted = true;
+        DeletedAtUtc = utcNow;
         return Result.Success();
     }
 }

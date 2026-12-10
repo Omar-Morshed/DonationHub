@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using DonationHub.API.Extensions;
 using DonationHub.Application.Features.Admin.CreateStaff;
 using DonationHub.Application.Features.Admin.DTOs;
@@ -7,8 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DonationHub.API.Controllers;
 
-[ApiController]
-[Route("api/v1/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class AdminController : ApiControllerBase
 {
     private readonly ISender _sender;

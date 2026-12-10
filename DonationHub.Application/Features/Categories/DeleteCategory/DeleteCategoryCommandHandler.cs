@@ -5,15 +5,8 @@ using MediatR;
 
 namespace DonationHub.Application.Features.Categories.DeleteCategory;
 
-public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand, Result>
+public class DeleteCategoryCommandHandler(IUnitOfWork _uow, TimeProvider timeProvider) : IRequestHandler<DeleteCategoryCommand, Result>
 {
-    private readonly IUnitOfWork _uow;
-
-    public DeleteCategoryCommandHandler(IUnitOfWork uow)
-    {
-        this._uow = uow;
-
-    }
     public async Task<Result> Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)
     {
         var existingCategory = await _uow.CategoryRepository.GetByIdAsync(request.Id, cancellationToken);
@@ -23,7 +16,11 @@ public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryComman
         var hasCampaigns = await _uow.CategoryRepository.HasCampaignsAsync(existingCategory.Id, cancellationToken);
         if (hasCampaigns)
             return CategoryErrors.HasCampaigns(request.Id);
-        _uow.CategoryRepository.Remove(existingCategory);
+
+        var deleteResult = existingCategory.Delete(timeProvider.GetUtcNow().UtcDateTime);
+        if (!deleteResult.IsSuccess)
+            return deleteResult.Error;
+        // _uow.CategoryRepository.Remove(existingCategory);
         await _uow.CompleteAsync(cancellationToken);
 
         return Result.Success();

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using DonationHub.Application.Features.Campaigns.CreateCampaign;
 using DonationHub.Application.Features.Campaigns.DeleteCampaign;
 using DonationHub.Application.Features.Campaigns.DTOs;
@@ -11,8 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DonationHub.API.Controllers;
 
-[ApiController]
-[Route("api/v1/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class CampaignsController(ISender _sender) : ApiControllerBase
 {
     [HttpGet]

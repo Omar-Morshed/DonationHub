@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Asp.Versioning;
 using DonationHub.API.Extensions;
 using DonationHub.Application.Features.Auth.DTOs;
 using DonationHub.Application.Features.Auth.GetCurrentUser;
@@ -10,11 +11,13 @@ using DonationHub.Application.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.API.Controllers;
 
-[ApiController]
-[Route("api/v1/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
+[EnableRateLimiting("auth")]
 public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;

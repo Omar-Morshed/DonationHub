@@ -1,18 +1,18 @@
-using DonationHub.API.Extensions;
+using Asp.Versioning;
 using DonationHub.Application.Features.Categories.CreateCategory;
 using DonationHub.Application.Features.Categories.DeleteCategory;
 using DonationHub.Application.Features.Categories.DTOs;
 using DonationHub.Application.Features.Categories.GetCategories;
 using DonationHub.Application.Features.Categories.GetCategoryById;
 using DonationHub.Application.Features.Categories.UpdateCategory;
-using DonationHub.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DonationHub.API.Controllers;
 
-[Route("api/v1/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class CategoriesController(ISender _sender) : ApiControllerBase
 {
 
